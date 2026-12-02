@@ -158,6 +158,22 @@ For new features or logic, check whether the codebase already has abstractions t
 
 When flagging, reference the existing abstraction (file + line) and suggest how the new code could use or extend it instead.
 
+### Duplicated Logic
+
+Check for non-trivial logic repeated across the diff or copied from existing inline code elsewhere in the codebase that should be extracted into a shared function or helper:
+
+- **Intra-PR duplication:** identical or near-identical logic repeated across multiple functions, branches, or files in the PR (e.g., validation sequences, query building, error mapping, data transformations)
+- **Cross-codebase inline duplication:** new code that repeats inline logic already present in another file where no shared helper exists yet
+- **Drift-prone variants:** copy-pasted blocks that differ only by a parameter, field name, or constant — these tend to diverge silently when a bug is fixed in one copy and missed in the others
+
+Do not flag coincidental similarity. Skip extraction when:
+
+- Two blocks look similar today but represent independent domain concepts that will evolve on different axes.
+- The repeated code is trivial (one or two straightforward lines) where a helper adds indirection without reducing complexity.
+- The duplication is in test setup where explicit inline code keeps each test self-contained and readable.
+
+When flagging, reference all duplicate locations (file + line), explain what varies between them, and suggest the shared function and where it should live.
+
 ### Feature and Config Bloat
 
 - **Scope creep:** does the PR mix unrelated changes, or add features beyond the stated goal?
@@ -230,6 +246,7 @@ Produce a short summary. No preamble, no filler. Use this structure:
 - <implicit behavior that should be explicit, with the suggested explicit alternative>
 - <unjustified or incomplete special cases, with the question for the author and the general alternative>
 - <technical solutions to human or process problems, with the underlying problem and the suggested non-code action>
+- <duplicated logic that should be extracted into a shared function, with all locations and the suggested helper>
 - <bloat or scope concerns>
 - <performance concerns>
 
